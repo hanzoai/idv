@@ -39,8 +39,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/zap-proto/fiber/v3"
-	"github.com/zap-proto/zip"
+	"zap-proto.io/fiber/v3"
+	"zap-proto.io/zip"
 
 	"hanzo.ai/idv/provider"
 )
@@ -77,15 +77,15 @@ func newApp(prov provider.Provider) *zip.App {
 	})
 
 	// All (not Get): the stdlib mux served these on any method.
-	app.All("/healthz", func(c *zip.Ctx) error {
+	app.Raw(zip.MethodAll, "/healthz", func(c *zip.Ctx) error {
 		return writeJSON(c, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
 	v1 := app.Group("/v1/idv")
-	v1.All("/status", statusHandler(prov))
-	v1.Post("/sessions", sessionsHandler(prov))
-	v1.Get("/sessions/*", sessionByIDHandler(prov))
-	v1.Post("/webhook/*", webhookHandler(prov))
+	v1.Raw(zip.MethodAll, "/status", statusHandler(prov))
+	v1.Raw("POST", "/sessions", sessionsHandler(prov))
+	v1.Raw("GET", "/sessions/*", sessionByIDHandler(prov))
+	v1.Raw("POST", "/webhook/*", webhookHandler(prov))
 	return app
 }
 
